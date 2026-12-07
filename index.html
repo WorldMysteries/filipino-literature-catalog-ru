@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untold Archive — Каталог филиппинской литературы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --text-ink: #141413;
+      --text-muted: #57534E;
+      --border-hairline: #E4E0D8;
+      --accent-lapis: #1B365D;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-stats {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin: 0 0 28px;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .toc-nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-ink);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-nav a:hover {
+      color: var(--accent-lapis);
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .catalog-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      max-width: 72ch;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .section-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .author-card,
+    .author-details {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .author-details { padding: 0; }
+
+    .author-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .author-details[open] .author-summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .author-summary::-webkit-details-marker { display: none; }
+
+    .author-heading strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .author-years, .tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .author-body { padding: 18px 24px 24px; }
+
+    .author-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .author-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .author-role {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .author-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .author-bio {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .works-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .work-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .work-item:target {
+      background: rgba(27, 54, 93, 0.05);
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .work-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+
+    .work-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .work-link {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-lapis);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.28);
+      transition: border-color 0.15s ease;
+    }
+
+    .work-link:hover {
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-summary {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      padding: 36px 0 48px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .authors-grid { grid-template-columns: 1fr; }
+      .work-meta { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://untoldarchive.com/ru/">Untold Archive</a>
+      <div class="header-stats">6 разделов · 26 авторов · 30 произведений</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="hero-kicker">Литературный архив · Сводный указатель</p>
+      <h1 class="hero-title">Каталог филиппинской литературы</h1>
+      <p class="hero-lead">
+        Систематизированное собрание на русском языке в трёх уровнях: эпохи и литературные разделы Филиппин от эпических сказаний до современного романа, великие писатели и их главные произведения.
+      </p>
+      <nav class="toc-nav" aria-label="Разделы каталога">
+        <a href="#tl-epics">Раздел I: Эпосы и устная традиция</a>
+        <a href="#tl-colonial-poetry">Раздел II: Испанская эпоха: пасьон, комедия и первый роман</a>
+        <a href="#tl-revolution">Раздел III: Пропаганда и Филиппинская революция</a>
+        <a href="#tl-american-period">Раздел IV: Американский период: сарсуэла, роман и английский язык</a>
+        <a href="#tl-postwar">Раздел V: Послевоенная проза и социальный роман</a>
+        <a href="#tl-contemporary">Раздел VI: Современный роман и диаспора</a>
+      </nav>
+    </section>
+
+      <section class="catalog-section" id="tl-epics">
+        <div class="section-header">
+          <p class="section-kicker">Раздел I · до XVI века</p>
+          <h2 class="section-title">Эпосы и устная традиция</h2>
+          <p class="section-desc">Героические песни народов архипелага, передаваемые из поколения в поколение до прихода испанцев и записанные лишь спустя века.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-ifugao">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Народ ифугао</h3>
+                  <p class="author-role">Хранители рисовых террас Кордильер · <span class="tabular">устная традиция</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Горный народ Лусона, чьи певцы исполняют эпос во время посадки и жатвы риса.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-hudhud">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-01.01</span>
+                    <a class="work-link" href="./works/ifugao-hudhud.html">Худхуд ни Алим</a>
+                    <span class="work-meta">устная традиция · Героический эпос</span>
+                  </div>
+                  <p class="work-summary">Песенный цикл о подвигах героя Алима, свадьбах, битвах и обрядах, исполняемый женщинами на полевых работах.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-maranao">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Народ маранао</h3>
+                  <p class="author-role">Народ озера Ланао на Минданао · <span class="tabular">устная традиция</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Мусульманский народ юга, сохранивший эпическую традицию.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-darangen">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-01.02</span>
+                    <a class="work-link" href="./works/maranao-darangen.html">Дарангэн</a>
+                    <span class="work-meta">устная традиция · Героический эпос</span>
+                  </div>
+                  <p class="work-summary">Многотомный цикл о принце Бантугане и княжестве Бумбаран, перемежающий приключения и придворную лирику.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-ilokano">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Илоканская традиция</h3>
+                  <p class="author-role">Устные певцы севера Лусона · <span class="tabular">XVII в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Эпос традиционно связывают с слепым поэтом Педро Букането, записавшим его на илоканском языке.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-biag-ni-lam-ang">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-01.03</span>
+                    <a class="work-link" href="./works/ilokano-biag-ni-lam-ang.html">Биаг ни Лам-анг</a>
+                    <span class="work-meta">XVII в. · Героический эпос</span>
+                  </div>
+                  <p class="work-summary">Жизнь чудесного героя, родившегося с даром речи, отомстившего за отца и победившего гигантскую рыбу.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-sulod">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Народ сулод</h3>
+                  <p class="author-role">Горцы острова Панай · <span class="tabular">устная традиция</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Народ, сохранивший сказания о культурных героях Визайских островов.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-hinilawod">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-01.04</span>
+                    <a class="work-link" href="./works/sulod-hinilawod.html">Хинилавод</a>
+                    <span class="work-meta">устная традиция · Героический эпос</span>
+                  </div>
+                  <p class="work-summary">Песнь о сыновьях богини и героя, странствиях и войнах за невесту, насчитывающая тысячи строк.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="tl-colonial-poetry">
+        <div class="section-header">
+          <p class="section-kicker">Раздел II · XVIII–XIX века</p>
+          <h2 class="section-title">Испанская эпоха: пасьон, комедия и первый роман</h2>
+          <p class="section-desc">Религиозная поэзия, рыцарские сказы и первые светские сочинения на тагальском и испанском языках.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-aquino-de-belen">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Гаспар Агино де Белен</h3>
+                  <p class="author-role">Поэт-миссионер XVIII века · <span class="tabular">XVIII в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор первой известной поэмы о страстях Христовых на тагальском языке.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-pasyon">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-02.01</span>
+                    <a class="work-link" href="./works/aquino-de-belen-pasyon.html">Пасьон (Страсти Христовы)</a>
+                    <span class="work-meta">1704 · Религиозная поэма</span>
+                  </div>
+                  <p class="work-summary">Стихотворное повествование о жизни, страданиях и смерти Христа, читаемое хором в Страстную неделю.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-balagtas">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Франсиско Бальтасар (Бальагтас)</h3>
+                  <p class="author-role">«Принц тагальских поэтов» · <span class="tabular">1788–1862</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт, превративший европейский рыцарский сюжет в аллегорию борьбы с угнетением.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-florante-at-laura">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-02.02</span>
+                    <a class="work-link" href="./works/balagtas-florante-at-laura.html">Флоранте и Лаура</a>
+                    <span class="work-meta">ок. 1838 · Поэма-аввит</span>
+                  </div>
+                  <p class="work-summary">История принца Флоранте, привязанного к дереву в лесу, и верного друга Аладина на фоне войны христиан и мусульман.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-modesto-de-castro">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Модесто де Кастро</h3>
+                  <p class="author-role">Писатель и юрист · <span class="tabular">1819–1864</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Создатель новой назидательной прозы на тагальском языке.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-urbana-at-feliza">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-02.03</span>
+                    <a class="work-link" href="./works/modesto-de-castro-urbana-at-feliza.html">Урбана и Фелиса</a>
+                    <span class="work-meta">1864 · Эпистолярная проза</span>
+                  </div>
+                  <p class="work-summary">Переписка двух сестёр о вежливости, браке и поведении, ставшая школьным учебником морали.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-paterno">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Педро Алехандро Патерно</h3>
+                  <p class="author-role">Юрист, поэт и романист · <span class="tabular">1857–1911</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор первого романа филиппинца на испанском языке.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ninay">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-02.04</span>
+                    <a class="work-link" href="./works/paterno-ninay.html">Нинай</a>
+                    <span class="work-meta">1885 · Роман</span>
+                  </div>
+                  <p class="work-summary">Любовная история на фоне быта Манилы, где автор впервые описывает местные нравы как предмет литературы.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="tl-revolution">
+        <div class="section-header">
+          <p class="section-kicker">Раздел III · 1887–1898 годы</p>
+          <h2 class="section-title">Пропаганда и Филиппинская революция</h2>
+          <p class="section-desc">Литература как оружие национального пробуждения: романы, сатира, стихи и политические манифесты.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-rizal">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Хосе Рисаль</h3>
+                  <p class="author-role">Национальный герой, врач и писатель · <span class="tabular">1861–1896</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Автор романов, ставших символом борьбы с колониализмом.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-noli-me-tangere">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-03.01</span>
+                    <a class="work-link" href="./works/rizal-noli-me-tangere.html">Не прикасайся ко мне</a>
+                    <span class="work-meta">1887 · Роман</span>
+                  </div>
+                  <p class="work-summary">Возвращение Крисостомо Ибарры из Европы, его любовь к Марии Кларе и столкновение с церковной и колониальной властью.</p>
+                </li>
+                <li class="work-item" id="work-el-filibusterismo">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-03.02</span>
+                    <a class="work-link" href="./works/rizal-el-filibusterismo.html">Флибустьер</a>
+                    <span class="work-meta">1891 · Роман</span>
+                  </div>
+                  <p class="work-summary">Месть Ибарры под видом ювелира Симоуна и трагический крах заговора против власти.</p>
+                </li>
+                <li class="work-item" id="work-mi-ultimo-adios">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-03.03</span>
+                    <a class="work-link" href="./works/rizal-mi-ultimo-adios.html">Моё последнее прощание</a>
+                    <span class="work-meta">1896 · Стихотворение</span>
+                  </div>
+                  <p class="work-summary">Прощальное стихотворение, написанное накануне казни и ставшее гимном свободы.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-del-pilar">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Марсело Эрмогенес дель Пилар</h3>
+                  <p class="author-role">Журналист и сатирик · <span class="tabular">1850–1896</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Редактор «Солидаридад», главный публицист движения пропаганды.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-dasalan-at-tocsohan">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-03.04</span>
+                    <a class="work-link" href="./works/del-pilar-dasalan-at-tocsohan.html">Дасалан ат Токсохан</a>
+                    <span class="work-meta">1888 · Сатира</span>
+                  </div>
+                  <p class="work-summary">Пародия на катехизис, высмеивающая алчность и лицемерие монашеских орденов.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-bonifacio">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Андрес Бонифасио</h3>
+                  <p class="author-role">Основатель общества «Катипунан» · <span class="tabular">1863–1897</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Рабочий и самоучка, ставший вождём революции.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-pag-ibig-sa-tinubuang-lupa">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-03.05</span>
+                    <a class="work-link" href="./works/bonifacio-pag-ibig-sa-tinubuang-lupa.html">Любовь к родной земле</a>
+                    <span class="work-meta">1896 · Стихотворение</span>
+                  </div>
+                  <p class="work-summary">Призыв любить родину больше жизни и подняться против колонизаторов.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-mabini">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Аполинарио Мабини</h3>
+                  <p class="author-role">Юрист и теоретик революции · <span class="tabular">1864–1903</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">«Мозг революции», автор первых конституционных проектов.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-verdadero-decalogo">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-03.06</span>
+                    <a class="work-link" href="./works/mabini-verdadero-decalogo.html">Истинный декалог</a>
+                    <span class="work-meta">1898 · Политический манифест</span>
+                  </div>
+                  <p class="work-summary">Десять заповедей для граждан молодой республики: вера в Бога, любовь к родине, честь и справедливость.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="tl-american-period">
+        <div class="section-header">
+          <p class="section-kicker">Раздел IV · 1902–1946 годы</p>
+          <h2 class="section-title">Американский период: сарсуэла, роман и английский язык</h2>
+          <p class="section-desc">Расцвет тагальского театра и романа, а также рождение англоязычной литературы.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-severino-reyes">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Северино Рейес</h3>
+                  <p class="author-role">Драматург и журналист · <span class="tabular">1861–1942</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">«Лола Базянг», классик тагальской сарсуэлы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-walang-sugat">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-04.01</span>
+                    <a class="work-link" href="./works/severino-reyes-walang-sugat.html">Ванг Сугат («Без раны»)</a>
+                    <span class="work-meta">1902 · Сарсуэла</span>
+                  </div>
+                  <p class="work-summary">Любовная история, в которой герой притворяется смертельно раненным ради соединения с возлюбленной на фоне революции.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-lope-k-santos">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Лопе К. Сантос</h3>
+                  <p class="author-role">Писатель, юрист и лингвист · <span class="tabular">1879–1963</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор грамматики национального языка и первого социального романа на тагальском.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-banaag-at-sikat">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-04.02</span>
+                    <a class="work-link" href="./works/lope-k-santos-banaag-at-sikat.html">Банааг ат Сикат («Рассвет и солнце»)</a>
+                    <span class="work-meta">1906 · Социальный роман</span>
+                  </div>
+                  <p class="work-summary">Дискуссии рабочих и интеллигентов о капитале, труде и справедливости в начале XX века.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-jose-garcia-villa">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Хосе Гарсия Вилья</h3>
+                  <p class="author-role">Поэт-модернист · <span class="tabular">1908–1997</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Филиппинец, ставший частью нью-йоркской литературной сцены.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-have-come-am-here">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-04.03</span>
+                    <a class="work-link" href="./works/jose-garcia-villa-have-come-am-here.html">Пришёл, я здесь</a>
+                    <span class="work-meta">1942 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Лирика, построенная на необычной пунктуации, парадоксах и мистических образах.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-bulosan">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Карлос Булосан</h3>
+                  <p class="author-role">Поэт и прозаик-мигрант · <span class="tabular">1913–1956</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Рабочий и профсоюзный активист, описавший жизнь филиппинцев в США.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-america-is-in-the-heart">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-04.04</span>
+                    <a class="work-link" href="./works/bulosan-america-is-in-the-heart.html">Америка в сердце</a>
+                    <span class="work-meta">1946 · Автобиографический роман</span>
+                  </div>
+                  <p class="work-summary">Путь молодого крестьянина из Пангасинана в США, расовая дискриминация и сопротивление.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="tl-postwar">
+        <div class="section-header">
+          <p class="section-kicker">Раздел V · 1947–1990 годы</p>
+          <h2 class="section-title">Послевоенная проза и социальный роман</h2>
+          <p class="section-desc">Поиск национальной идентичности после независимости, политические потрясения и диктатура Маркоса.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-nick-joaquin">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ник Хоакин</h3>
+                  <p class="author-role">Прозаик, поэт и историк · <span class="tabular">1917–2004</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Национальный художник, воспевавший испанское наследие Манилы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-may-day-eve">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.01</span>
+                    <a class="work-link" href="./works/nick-joaquin-may-day-eve.html">Канун Первого мая</a>
+                    <span class="work-meta">1947 · Рассказ</span>
+                  </div>
+                  <p class="work-summary">Мистическая история о зеркале и суеверии в старой Маниле.</p>
+                </li>
+                <li class="work-item" id="work-woman-with-two-navels">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.02</span>
+                    <a class="work-link" href="./works/nick-joaquin-woman-with-two-navels.html">Женщина с двумя пупками</a>
+                    <span class="work-meta">1961 · Роман</span>
+                  </div>
+                  <p class="work-summary">Загадочная героиня Конни Эстрелья и спор поколений в послевоенной Маниле.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-bienvenido-santos">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Бьенвенидо Сантос</h3>
+                  <p class="author-role">Прозаик эмиграции · <span class="tabular">1911–1996</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, посвятивший творчество судьбам стариков-эмигрантов.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-scent-of-apples">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.03</span>
+                    <a class="work-link" href="./works/bienvenido-santos-scent-of-apples.html">Запах яблок</a>
+                    <span class="work-meta">1979 · Сборник рассказов</span>
+                  </div>
+                  <p class="work-summary">Истории филиппинцев в США, тоскующих по родине и ощущающих отчуждение.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-nvm-gonzalez">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Н. В. М. Гонсалес</h3>
+                  <p class="author-role">Романист и новеллист · <span class="tabular">1915–1999</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Мастер лирической прозы о деревне и городе.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-bamboo-dancers">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.04</span>
+                    <a class="work-link" href="./works/nvm-gonzalez-bamboo-dancers.html">Танцоры бамбука</a>
+                    <span class="work-meta">1959 · Роман</span>
+                  </div>
+                  <p class="work-summary">Филиппинец, вернувшийся из США, пытается найти своё место между двумя мирами.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-amado-hernandez">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Амадо В. Эрнандес</h3>
+                  <p class="author-role">Поэт, профсоюзный лидер и романист · <span class="tabular">1903–1970</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Национальный художник, прошедший тюрьму за убеждения.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-mga-ibong-mandaragit">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.05</span>
+                    <a class="work-link" href="./works/amado-hernandez-mga-ibong-mandaragit.html">Хищные птицы</a>
+                    <span class="work-meta">1969 · Роман</span>
+                  </div>
+                  <p class="work-summary">Аллегория борьбы народа с помещиками и иностранным капиталом на фоне истории революции.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-sionil-jose">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ф. Сьонил Хосе</h3>
+                  <p class="author-role">Прозаик и издатель · <span class="tabular">1924–2022</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор саги «Росалес» о нескольких поколениях одной семьи.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-po-on">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.06</span>
+                    <a class="work-link" href="./works/sionil-jose-po-on.html">По-он</a>
+                    <span class="work-meta">1984 · Роман</span>
+                  </div>
+                  <p class="work-summary">Первая книга цикла: бегство семьи Самсон из Илокоса и поселение в новых землях на фоне испанской колонии.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-lualhati-bautista">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Луалхати Баутиста</h3>
+                  <p class="author-role">Романистка и сценаристка · <span class="tabular">1945–2023</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Одна из главных голосов феминизма в филиппинской литературе.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-dekada-70">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.07</span>
+                    <a class="work-link" href="./works/lualhati-bautista-dekada-70.html">Декада 70</a>
+                    <span class="work-meta">1983 · Роман</span>
+                  </div>
+                  <p class="work-summary">Мать пятерых сыновей постепенно осознаёт политику и своё место в семье во времена военного положения.</p>
+                </li>
+                <li class="work-item" id="work-bata-bata-pano-ka-ginawa">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-05.08</span>
+                    <a class="work-link" href="./works/lualhati-bautista-bata-bata-pano-ka-ginawa.html">Бата, бата… Па-но ка гинава?</a>
+                    <span class="work-meta">1984 · Роман</span>
+                  </div>
+                  <p class="work-summary">Одинокая мать Лея и её дети в споре о правах женщин и ответственности.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="tl-contemporary">
+        <div class="section-header">
+          <p class="section-kicker">Раздел VI · 1990–2010-е годы</p>
+          <h2 class="section-title">Современный роман и диаспора</h2>
+          <p class="section-desc">Постколониальная ирония, поиск памяти и новое поколение, пишущее на английском и тагальском.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-hagedorn">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Джессика Хагедорн</h3>
+                  <p class="author-role">Писательница и поэтесса филиппинской диаспоры · <span class="tabular">род. 1949</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Американская писательница, использующая фрагментарный стиль и коллаж.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-dogeaters">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-06.01</span>
+                    <a class="work-link" href="./works/hagedorn-dogeaters.html">Догитерс</a>
+                    <span class="work-meta">1990 · Роман</span>
+                  </div>
+                  <p class="work-summary">Панорама Манилы времён Маркоса: кино, радио, политика и высший свет в хоре многих голосов.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-syjuco">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Мигель Сихуко</h3>
+                  <p class="author-role">Прозаик и журналист · <span class="tabular">род. 1976</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, чей дебют получил международное признание.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ilustrado">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-06.02</span>
+                    <a class="work-link" href="./works/syjuco-ilustrado.html">Илюстрадо</a>
+                    <span class="work-meta">2010 · Роман</span>
+                  </div>
+                  <p class="work-summary">Поиски погибшего писателя Крисостомо Сальвадора и документальная мозаика из мемуаров, эссе и пародий.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-gina-apostol">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Джина Апостол</h3>
+                  <p class="author-role">Романистка и литературовед · <span class="tabular">род. 1963</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писательница, исследующая память о колониальной войне.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-insurrecto">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-06.03</span>
+                    <a class="work-link" href="./works/gina-apostol-insurrecto.html">Инсурректо</a>
+                    <span class="work-meta">2018 · Роман</span>
+                  </div>
+                  <p class="work-summary">Две женщины — переводчица и режиссёр — по-разному пересказывают события самой кровавой войны американской оккупации.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-bob-ong">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Боб Онг</h3>
+                  <p class="author-role">Псевдоним популярного автора · <span class="tabular">современник</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Загадочный писатель, чьи юмористические книги стали бестселлерами среди молодёжи.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-abnkkbsnplako">
+                  <div class="work-row">
+                    <span class="work-code">ТЛ-06.04</span>
+                    <a class="work-link" href="./works/bob-ong-abnkkbsnplako.html">ABNKKBSNPLAko?!</a>
+                    <span class="work-meta">2001 · Юмористическая проза</span>
+                  </div>
+                  <p class="work-summary">Ироничные заметки об образовании, школе и быте обычного филиппинца.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Untold Archive — Собрание филиппинской литературы</span>
+    <span>© <a href="https://untoldarchive.com/ru/" class="work-link">UntoldArchive.com</a></span>
+  </footer>
+</body>
+</html>
